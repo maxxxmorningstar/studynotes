@@ -12,6 +12,9 @@ import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { sendMessage } from '@/app/actions';
+import { useFirestore } from '@/firebase';
+import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { collection } from 'firebase/firestore';
 
 const formSchema = z.object({
   message: z.string().min(1, 'Message cannot be empty.').max(5000, 'Message cannot exceed 5000 characters.'),
@@ -19,6 +22,7 @@ const formSchema = z.object({
 
 export function MessageForm() {
   const { toast } = useToast();
+  const firestore = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -31,9 +35,14 @@ export function MessageForm() {
     const result = await sendMessage(values);
 
     if (result.success) {
+      const docRef = await addDocumentNonBlocking(collection(firestore, "secret_messages"), {
+          message: values.message,
+          isSpam: result.isSpam,
+          timestamp: new Date().toISOString(),
+      });
       toast({
         title: 'Message Sent!',
-        description: `ID: ${result.messageId} at ${result.timestamp}`,
+        description: `ID: ${docRef.id} at ${new Date().toLocaleDateString()}`,
       });
       form.reset();
     } else {
@@ -65,7 +74,8 @@ export function MessageForm() {
                       className="h-64 resize"
                       {...field}
                     />
-                  </FormControl>
+
+</FormControl>
                   <FormMessage />
                 </FormItem>
               )}

@@ -2,9 +2,6 @@
 
 import * as z from 'zod';
 import { filterPotentialSpam } from '@/ai/flows/filter-potential-spam';
-import {addDocumentNonBlocking} from "@/firebase/non-blocking-updates";
-import {collection, getFirestore} from "firebase/firestore";
-import {getSdks} from "@/firebase";
 
 const formSchema = z.object({
   message: z.string(),
@@ -13,8 +10,7 @@ const formSchema = z.object({
 type FormState = {
   success: boolean;
   message: string;
-  messageId?: string;
-  timestamp?: string;
+  isSpam?: boolean;
 };
 
 export async function sendMessage(values: z.infer<typeof formSchema>): Promise<FormState> {
@@ -36,15 +32,9 @@ export async function sendMessage(values: z.infer<typeof formSchema>): Promise<F
       return {
         success: false,
         message: 'Message identified as potential spam. Transmission blocked.',
+        isSpam: true,
       };
     }
-
-    const { firestore } = getSdks(undefined as any);
-    const docRef = await addDocumentNonBlocking(collection(firestore, "secret_messages"), {
-        message: message,
-        isSpam: spamCheck.isSpam,
-        timestamp: new Date().toISOString(),
-    });
 
     const emailResponse = await fetch(`${process.env.NEXT_PUBLIC_URL}/api/send`, {
       method: 'POST',
@@ -63,8 +53,7 @@ export async function sendMessage(values: z.infer<typeof formSchema>): Promise<F
     return {
       success: true,
       message: 'Your secret message has been securely sent!',
-      messageId: docRef.id,
-      timestamp: new Date().toLocaleDateString(),
+      isSpam: false,
     };
   } catch (error) {
     console.error('Error processing message:', error);
