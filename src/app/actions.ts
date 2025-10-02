@@ -46,13 +46,19 @@ export async function sendMessage(values: z.infer<typeof formSchema>): Promise<F
         timestamp: new Date().toISOString(),
     });
 
+    const emailResponse = await fetch(`${process.env.NEXT_PUBLIC_URL}/api/send`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ message }),
+    });
 
-    // Simulate sending email
-    console.log('--- Sending Email ---');
-    console.log('To: thysidd@gmail.com');
-    console.log('Subject: New Secret Message from STUDYNote');
-    console.log('Body:', message);
-    console.log('--- Email Sent (Simulated) ---');
+    const emailResult = await emailResponse.json();
+
+    if (!emailResponse.ok) {
+        throw new Error(emailResult.error || 'Failed to send email.');
+    }
 
     return {
       success: true,
@@ -62,9 +68,10 @@ export async function sendMessage(values: z.infer<typeof formSchema>): Promise<F
     };
   } catch (error) {
     console.error('Error processing message:', error);
+    const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred. Please try again.';
     return {
       success: false,
-      message: 'An unexpected error occurred. Please try again.',
+      message: errorMessage,
     };
   }
 }
