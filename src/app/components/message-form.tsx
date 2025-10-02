@@ -21,6 +21,7 @@ const formSchema = z.object({
 export function MessageForm() {
   const { toast } = useToast();
   const [isMounted, setIsMounted] = useState(false);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   useEffect(() => {
     setIsMounted(true);
@@ -34,14 +35,15 @@ export function MessageForm() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    setSuccessMessage(null);
     const result = await sendMessage(values);
 
     if (result.success) {
-      toast({
-        title: 'Success!',
-        description: result.message,
-      });
+      setSuccessMessage('Message sent ✅');
       form.reset();
+      setTimeout(() => {
+        setSuccessMessage(null);
+      }, 3000);
     } else {
       toast({
         variant: 'destructive',
@@ -78,7 +80,7 @@ export function MessageForm() {
               )}
             />
           </CardContent>
-          <CardFooter>
+          <CardFooter className="flex-col items-start">
             <Button
               type="submit"
               className="w-full"
@@ -93,6 +95,11 @@ export function MessageForm() {
                 'Save'
               )}
             </Button>
+            {successMessage && (
+              <p className="mt-2 text-sm text-green-500 transition-opacity duration-300">
+                {successMessage}
+              </p>
+            )}
           </CardFooter>
         </form>
       </Form>
