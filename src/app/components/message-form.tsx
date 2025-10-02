@@ -54,7 +54,7 @@ export function MessageForm() {
   return (
     <Card
       className={cn(
-        'w-full max-w-lg shadow-2xl transition-all duration-1000 ease-out opacity-0 translate-y-4',
+        'w-full max-w-lg shadow-2xl transition-all duration-1000 ease-out opacity-0 translate-y-4 bg-transparent border-stone-800',
         isMounted && 'opacity-100 translate-y-0'
       )}
     >
