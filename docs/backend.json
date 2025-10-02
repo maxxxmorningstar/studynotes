@@ -1,0 +1,62 @@
+{
+  "entities": {
+    "SecretMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SecretMessage",
+      "type": "object",
+      "description": "Represents a secret message submitted by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the secret message."
+        },
+        "message": {
+          "type": "string",
+          "description": "The secret message content."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp indicating when the message was submitted.",
+          "format": "date-time"
+        },
+        "isSpam": {
+          "type": "boolean",
+          "description": "Indicates whether the message was classified as spam."
+        }
+      },
+      "required": [
+        "id",
+        "message",
+        "timestamp",
+        "isSpam"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/secret_messages/{secretMessageId}",
+        "definition": {
+          "entityName": "SecretMessage",
+          "schema": {
+            "$ref": "#/backend/entities/SecretMessage"
+          },
+          "description": "Stores secret messages temporarily before sending via email. 'isSpam' indicates whether the message was classified as spam and sent. Includes id for easy access and timestamp for audit/logging purposes.",
+          "params": [
+            {
+              "name": "secretMessageId",
+              "description": "Unique identifier for the secret message."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "Given the requirement to bypass database storage and send the secret message directly via email, the Firestore structure is simplified. We only need a collection to store the secret messages temporarily for potential audit/logging purposes, even though they are not directly used in the application's primary workflow. This structure ensures that all secret messages are stored within a single collection, enabling easier querying and maintenance. Authorization independence is achieved because the application logic handles authorization (spam filter) before creating the document; no complex security rules are necessary. The application bypasses `list` requests, QAPs are not directly applicable in this limited scope."
+  }
+}

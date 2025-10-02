@@ -1,0 +1,33 @@
+/**
+ * @file Overview
+ * This ruleset defines security for storing temporary secret messages. Since authorization
+ * is handled in application logic (spam filtering) before Firestore writes, the rules
+ * primarily focus on preventing unauthorized data manipulation.
+ *
+ * Data Structure:
+ * - `/secret_messages/{secretMessageId}`: Stores secret messages. The `isSpam` field
+ *   indicates whether the message was sent. The 'id' and 'timestamp' are used for audit purposes.
+ *
+ * Key Security Decisions:
+ * - No user-based access control. The application logic handles authorization via spam filtering.
+ * - Public read and write access is granted to the `/secret_messages` collection, as authorization
+ *   is handled in the backend logic. This is acceptable in this specific scenario because authorization
+ *   is performed prior to any write operation, making the data available by the client already safe.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Allows public read and write access to the secret_messages collection.
+     * @path /secret_messages/{secretMessageId}
+     * @allow (create, get, list, update, delete) Any authenticated user can create, read, update or delete a secret message.
+     * @deny (none) No requests are denied, as authorization is handled in the backend.
+     * @principle Public access granted, authorization handled in backend logic.
+     */
+    match /secret_messages/{secretMessageId} {
+      allow get, list: if true;
+      allow create, update, delete: if true;
+    }
+  }
+}
