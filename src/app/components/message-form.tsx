@@ -9,13 +9,13 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { sendMessage } from '@/app/actions';
 
 const formSchema = z.object({
-  message: z.string().min(1, 'Message cannot be empty.').max(1000, 'Message cannot exceed 1000 characters.'),
+  message: z.string().min(1, 'Message cannot be empty.').max(5000, 'Message cannot exceed 5000 characters.'),
 });
 
 export function MessageForm() {
@@ -58,20 +58,20 @@ export function MessageForm() {
         isMounted && 'opacity-100 translate-y-0'
       )}
     >
-      <CardHeader>
-        <CardTitle className="font-headline text-3xl text-center">STUDYNote</CardTitle>
-        <CardDescription className="text-center pt-2">Your secret thoughts, securely transmitted.</CardDescription>
-      </CardHeader>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          <CardContent>
+          <CardContent className="pt-6">
             <FormField
               control={form.control}
               name="message"
               render={({ field }) => (
                 <FormItem>
                   <FormControl>
-                    <Textarea placeholder="Type your secret message here..." className="resize-none h-48" {...field} />
+                    <Textarea
+                      placeholder="Save your future study notes..."
+                      className="h-64 resize"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -81,7 +81,7 @@ export function MessageForm() {
           <CardFooter>
             <Button
               type="submit"
-              className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
+              className="w-full"
               disabled={form.formState.isSubmitting}
             >
               {form.formState.isSubmitting ? (
