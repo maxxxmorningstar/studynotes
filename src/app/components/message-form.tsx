@@ -1,6 +1,5 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -20,12 +19,6 @@ const formSchema = z.object({
 
 export function MessageForm() {
   const { toast } = useToast();
-  const [isMounted, setIsMounted] = useState(false);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -35,20 +28,19 @@ export function MessageForm() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    setSuccessMessage(null);
     const result = await sendMessage(values);
 
     if (result.success) {
-      setSuccessMessage('Message sent ✅');
+      toast({
+        title: 'Message Sent!',
+        description: `ID: ${result.messageId} at ${result.timestamp}`,
+      });
       form.reset();
-      setTimeout(() => {
-        setSuccessMessage(null);
-      }, 3000);
     } else {
       toast({
         variant: 'destructive',
-        title: 'Oh no! Something went wrong.',
-        description: result.message,
+        title: 'Failed to send',
+        description: result.message || 'An unknown error occurred.',
       });
     }
   }
@@ -56,8 +48,7 @@ export function MessageForm() {
   return (
     <Card
       className={cn(
-        'w-full max-w-lg shadow-2xl transition-all duration-1000 ease-out opacity-0 translate-y-4 bg-transparent border-stone-800',
-        isMounted && 'opacity-100 translate-y-0'
+        'w-full max-w-lg shadow-2xl bg-transparent border-stone-800'
       )}
     >
       <Form {...form}>
@@ -80,7 +71,7 @@ export function MessageForm() {
               )}
             />
           </CardContent>
-          <CardFooter className="flex-col items-start">
+          <CardFooter>
             <Button
               type="submit"
               className="w-full"
@@ -89,17 +80,12 @@ export function MessageForm() {
               {form.formState.isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+                  Sending...
                 </>
               ) : (
                 'Save'
               )}
             </Button>
-            {successMessage && (
-              <p className="mt-2 text-sm text-green-500 transition-opacity duration-300">
-                {successMessage}
-              </p>
-            )}
           </CardFooter>
         </form>
       </Form>

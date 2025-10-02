@@ -2,6 +2,9 @@
 
 import * as z from 'zod';
 import { filterPotentialSpam } from '@/ai/flows/filter-potential-spam';
+import {addDocumentNonBlocking} from "@/firebase/non-blocking-updates";
+import {collection, getFirestore} from "firebase/firestore";
+import {getSdks} from "@/firebase";
 
 const formSchema = z.object({
   message: z.string(),
@@ -10,6 +13,8 @@ const formSchema = z.object({
 type FormState = {
   success: boolean;
   message: string;
+  messageId?: string;
+  timestamp?: string;
 };
 
 export async function sendMessage(values: z.infer<typeof formSchema>): Promise<FormState> {
@@ -34,6 +39,14 @@ export async function sendMessage(values: z.infer<typeof formSchema>): Promise<F
       };
     }
 
+    const { firestore } = getSdks(undefined as any);
+    const docRef = await addDocumentNonBlocking(collection(firestore, "secret_messages"), {
+        message: message,
+        isSpam: spamCheck.isSpam,
+        timestamp: new Date().toISOString(),
+    });
+
+
     // Simulate sending email
     console.log('--- Sending Email ---');
     console.log('To: thysidd@gmail.com');
@@ -44,6 +57,8 @@ export async function sendMessage(values: z.infer<typeof formSchema>): Promise<F
     return {
       success: true,
       message: 'Your secret message has been securely sent!',
+      messageId: docRef.id,
+      timestamp: new Date().toLocaleDateString(),
     };
   } catch (error) {
     console.error('Error processing message:', error);
